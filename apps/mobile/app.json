@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "Hivepop",
+    "slug": "hivepop",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "hivepop",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1C2DB4"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hivepop.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Hivepop needs your camera to take challenge photos.",
+        "NSContactsUsageDescription": "Hivepop uses your contacts to suggest people you know. Phone numbers are hashed and never stored.",
+        "NSPhotoLibraryUsageDescription": "Hivepop does not use your photo library — photos are taken in-app only.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#1C2DB4"
+      },
+      "package": "com.hivepop.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_CONTACTS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Hivepop needs your camera to take challenge photos."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#1C2DB4"
+        }
+      ],
+      "expo-status-bar",
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.hivepop.app",
+          "enableGooglePay": true
+        }
+      ],
+      "@sentry/react-native"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "cd80fb7e-d914-46d2-85e3-9232fe7f0ad9"
+      },
+      "router": {
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "owner": "rohxcth"
+  }
+}
