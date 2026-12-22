@@ -1,0 +1,4 @@
+# Tell EAS to ignore pnpm workspace files so it uses npm (package-lock.json) instead
+/pnpm-workspace.yaml
+/pnpm-lock.yaml
+/.npmrc
