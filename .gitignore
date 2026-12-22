@@ -20,3 +20,8 @@ web-build/
 .supabase/
 supabase/.branches/
 supabase/.temp/
+
+# Exclude pnpm workspace files from EAS builds (EAS uses npm with apps/mobile/package-lock.json)
+pnpm-workspace.yaml
+pnpm-lock.yaml
+.npmrc
