@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "hivepop",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#1C2DB4"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.hivepop.app",
@@ -37,6 +32,22 @@
       ]
     },
     "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#1C2DB4"
+        }
+      ],
       "expo-router",
       "expo-dev-client",
       "expo-secure-store",
