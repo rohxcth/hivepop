@@ -14,7 +14,7 @@ export default function Index() {
       router.replace('/(tabs)/home');
     } else {
       // New user (incl. Google OAuth redirect) — go through onboarding
-      router.replace('/(auth)/dob');
+      router.replace('/(auth)/profile-setup');
     }
   }, [session, loading, profileComplete]);
 

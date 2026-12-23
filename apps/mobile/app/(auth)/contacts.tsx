@@ -1,15 +1,31 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
+import React, { useState, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, Platform, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { hashPhone, colors, typography, spacing } from '@hivepop/shared';
 import { Button } from '@/components/ui/Button';
+import { OnboardingProgress } from '@/components/ui/OnboardingProgress';
 
 export default function ContactsScreen() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(28)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.spring(slideAnim, { toValue: 0, tension: 100, friction: 14, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
   async function allowContacts() {
+    // Contacts API is native-only
+    if (Platform.OS === 'web') {
+      router.push('/(auth)/suggestions');
+      return;
+    }
     setLoading(true);
     try {
       // On a real device, use expo-contacts to get contact list
@@ -54,30 +70,35 @@ export default function ContactsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.progressContainer}>
+        <OnboardingProgress step={6} />
+      </View>
       <View style={styles.container}>
-        <Text style={styles.step}>Step 3 of 5</Text>
-        <Text style={styles.heading}>Find people you know</Text>
-        <Text style={styles.sub}>
-          Hivepop can suggest people from your contacts. Your phone numbers are{' '}
-          <Text style={styles.bold}>hashed on your device</Text> — we never see the actual numbers, and you can delete them any time.
-        </Text>
+        <Animated.View style={[styles.inner, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+          <Text style={styles.step}>Step 6 of 8</Text>
+          <Text style={styles.heading}>Find people you know</Text>
+          <Text style={styles.sub}>
+            Hivepop can suggest people from your contacts. Your phone numbers are{' '}
+            <Text style={styles.bold}>hashed on your device</Text> — we never see the actual numbers, and you can delete them any time.
+          </Text>
 
-        <View style={styles.actions}>
-          <Button
-            label="Allow contacts"
-            onPress={allowContacts}
-            loading={loading}
-            fullWidth
-            size="lg"
-          />
-          <Button
-            label="Skip for now"
-            onPress={skip}
-            variant="ghost"
-            fullWidth
-            size="lg"
-          />
-        </View>
+          <View style={styles.actions}>
+            <Button
+              label="Allow contacts"
+              onPress={allowContacts}
+              loading={loading}
+              fullWidth
+              size="lg"
+            />
+            <Button
+              label="Skip for now"
+              onPress={skip}
+              variant="ghost"
+              fullWidth
+              size="lg"
+            />
+          </View>
+        </Animated.View>
       </View>
     </SafeAreaView>
   );
@@ -85,9 +106,10 @@ export default function ContactsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.white },
-  container: {
+  progressContainer: { paddingHorizontal: spacing[6], paddingTop: spacing[3] },
+  container: { flex: 1, paddingHorizontal: spacing[6] },
+  inner: {
     flex: 1,
-    paddingHorizontal: spacing[6],
     justifyContent: 'center',
     gap: spacing[5],
   },

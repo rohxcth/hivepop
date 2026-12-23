@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
-  TouchableOpacity,
+  Animated,
+  Pressable,
   Text,
   ActivityIndicator,
   StyleSheet,
@@ -34,32 +35,64 @@ export function Button({
   style,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
+  const scale = useRef(new Animated.Value(1)).current;
+
+  function handlePressIn() {
+    Animated.spring(scale, {
+      toValue: 0.96,
+      useNativeDriver: true,
+      tension: 300,
+      friction: 10,
+    }).start();
+  }
+
+  function handlePressOut() {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      tension: 200,
+      friction: 8,
+    }).start();
+  }
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
       disabled={isDisabled}
-      activeOpacity={0.8}
-      style={[
-        styles.base,
-        styles[variant],
-        styles[`size_${size}`],
-        fullWidth && styles.fullWidth,
-        isDisabled && styles.disabled,
-        style,
-      ]}
+      style={fullWidth ? { width: '100%' } : undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
     >
-      {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.white : colors.primary} />
-      ) : (
-        <Text style={[styles.label, styles[`label_${variant}`], styles[`labelSize_${size}`]]}>
-          {label}
-        </Text>
+      {({ hovered }: any) => (
+        <Animated.View
+          style={[
+            styles.base,
+            styles[variant],
+            styles[`size_${size}` as keyof typeof styles],
+            fullWidth && styles.fullWidth,
+            isDisabled && styles.disabled,
+            hovered && !isDisabled && styles[`${variant}_hover` as keyof typeof styles],
+            { transform: [{ scale }] },
+            style,
+          ]}
+        >
+          {loading ? (
+            <ActivityIndicator color={variant === 'primary' || variant === 'danger' ? colors.white : colors.primary} />
+          ) : (
+            <Text style={[
+              styles.label,
+              styles[`label_${variant}` as keyof typeof styles],
+              styles[`labelSize_${size}` as keyof typeof styles],
+            ]}>
+              {label}
+            </Text>
+          )}
+        </Animated.View>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -75,14 +108,35 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 } as ViewStyle,
 
   // Variants
-  primary: { backgroundColor: colors.primary } as ViewStyle,
+  primary: {
+    backgroundColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  } as ViewStyle,
+  primary_hover: { backgroundColor: colors.primaryMid } as ViewStyle,
+
   secondary: {
     backgroundColor: colors.white,
     borderWidth: 1.5,
     borderColor: colors.primary,
   } as ViewStyle,
+  secondary_hover: { backgroundColor: colors.primaryLight } as ViewStyle,
+
   ghost: { backgroundColor: 'transparent' } as ViewStyle,
-  danger: { backgroundColor: colors.error } as ViewStyle,
+  ghost_hover: { backgroundColor: colors.overlayLight } as ViewStyle,
+
+  danger: {
+    backgroundColor: colors.error,
+    shadowColor: colors.error,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
+  } as ViewStyle,
+  danger_hover: { opacity: 0.9 } as ViewStyle,
 
   // Sizes
   size_sm: { paddingHorizontal: spacing[4], paddingVertical: spacing[2] } as ViewStyle,
@@ -90,9 +144,7 @@ const styles = StyleSheet.create({
   size_lg: { paddingHorizontal: spacing[8], paddingVertical: spacing[4] } as ViewStyle,
 
   // Labels
-  label: {
-    fontFamily: typography.fontFamily.bold,
-  } as TextStyle,
+  label: { fontFamily: typography.fontFamily.bold } as TextStyle,
   label_primary: { color: colors.white } as TextStyle,
   label_secondary: { color: colors.primary } as TextStyle,
   label_ghost: { color: colors.primary } as TextStyle,

@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { colors, typography, spacing } from '@hivepop/shared';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { OnboardingProgress } from '@/components/ui/OnboardingProgress';
 
 interface Suggestion {
   id: string;
@@ -53,8 +54,11 @@ export default function SuggestionsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.progressContainer}>
+        <OnboardingProgress step={7} />
+      </View>
       <View style={styles.container}>
-        <Text style={styles.step}>Step 4 of 5</Text>
+        <Text style={styles.step}>Step 7 of 8</Text>
         <Text style={styles.heading}>People you might know</Text>
         <Text style={styles.sub}>Follow people to build your network — you need at least one mutual to join a Hive.</Text>
 
@@ -100,7 +104,8 @@ export default function SuggestionsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.white },
-  container: { flex: 1, paddingHorizontal: spacing[6], paddingTop: spacing[6], gap: spacing[4] },
+  progressContainer: { paddingHorizontal: spacing[6], paddingTop: spacing[3] },
+  container: { flex: 1, paddingHorizontal: spacing[6], paddingTop: spacing[4], gap: spacing[4] },
   step: {
     fontFamily: typography.fontFamily.semiBold,
     fontSize: typography.size.sm,

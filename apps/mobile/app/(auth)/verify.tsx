@@ -28,17 +28,17 @@ export default function VerifyScreen() {
       return;
     }
 
-    // Check if profile is already complete (returning user)
+    // Check if onboarding was completed (terms_accepted_at is set at the final step)
     const { data: profile } = await supabase
       .from('profiles')
-      .select('name, username')
+      .select('terms_accepted_at')
       .eq('id', data.user!.id)
       .single();
 
-    if (profile?.name && profile?.username) {
+    if (profile?.terms_accepted_at) {
       router.replace('/(tabs)/home');
     } else {
-      router.replace('/(auth)/dob');
+      router.replace('/(auth)/profile-setup');
     }
   }
 

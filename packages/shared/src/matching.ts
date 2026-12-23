@@ -137,7 +137,8 @@ function growTeam(
   const team: string[] = [seed.id];
   const teamSet = new Set([seed.id]);
 
-  while (team.length < opts.maxSize) {
+  // Grow to targetSize in the initial pass; maxSize is reserved for the merge phase
+  while (team.length < opts.targetSize) {
     // Candidates: unassigned players who are mutual with someone on the team
     // and who can join without breaking hard rules
     const candidates: string[] = [];

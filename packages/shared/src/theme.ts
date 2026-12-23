@@ -43,12 +43,13 @@ export const colors = {
 } as const;
 
 export const typography = {
-  // Font families — Hellix is commercial; Inter is the free fallback
+  // Font families — undefined uses platform system font (SF Pro on iOS, Roboto on Android).
+  // Replace with 'Hellix-Regular' etc. once the commercial font is loaded via expo-font.
   fontFamily: {
-    regular: 'Hellix-Regular',
-    medium: 'Hellix-Medium',
-    semiBold: 'Hellix-SemiBold',
-    bold: 'Hellix-Bold',
+    regular: 'Poppins_400Regular',
+    medium: 'Poppins_500Medium',
+    semiBold: 'Poppins_600SemiBold',
+    bold: 'Poppins_700Bold',
   },
   // Font sizes (sp)
   size: {

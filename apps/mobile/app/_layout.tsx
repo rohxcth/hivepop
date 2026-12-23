@@ -1,16 +1,45 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StripeProvider } from '@stripe/stripe-react-native';
+import {
+  useFonts,
+  Poppins_400Regular,
+  Poppins_500Medium,
+  Poppins_600SemiBold,
+  Poppins_700Bold,
+} from '@expo-google-fonts/poppins';
+import * as SplashScreen from 'expo-splash-screen';
 import { useSession } from '@/hooks/useSession';
+
+SplashScreen.preventAutoHideAsync();
+
+// Stripe has no web support — use a passthrough wrapper on web
+const StripeProvider: React.ComponentType<any> =
+  Platform.OS === 'web'
+    ? ({ children }: { children: React.ReactNode }) => <>{children}</>
+    : require('@stripe/stripe-react-native').StripeProvider;
 
 export default function RootLayout() {
   const { session, loading, profileComplete } = useSession();
   const segments = useSegments();
   const router = useRouter();
 
+  const [fontsLoaded] = useFonts({
+    Poppins_400Regular,
+    Poppins_500Medium,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+  });
+
+  const appReady = !loading && fontsLoaded;
+
   useEffect(() => {
-    if (loading) return;
+    if (appReady) SplashScreen.hideAsync();
+  }, [appReady]);
+
+  useEffect(() => {
+    if (!appReady) return;
 
     const inAuth = segments[0] === '(auth)';
 
@@ -19,9 +48,9 @@ export default function RootLayout() {
     } else if (session && inAuth && profileComplete) {
       router.replace('/(tabs)/home');
     }
-  }, [session, loading, segments, profileComplete]);
+  }, [session, appReady, segments, profileComplete]);
 
-  if (loading) return null;
+  if (!appReady) return null;
 
   return (
     <StripeProvider
@@ -29,7 +58,7 @@ export default function RootLayout() {
       merchantIdentifier="merchant.com.hivepop.app"
       urlScheme="hivepop"
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />

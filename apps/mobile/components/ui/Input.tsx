@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   TextInput,
   Text,
-  TouchableOpacity,
+  Animated,
   StyleSheet,
   TextInputProps,
   ViewStyle,
@@ -28,16 +28,32 @@ export function Input({
 }: InputProps) {
   const [focused, setFocused] = useState(false);
 
+  // Animated border glow (JS driver for color)
+  const focusAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.spring(focusAnim, {
+      toValue: error ? -1 : focused ? 1 : 0,
+      useNativeDriver: false,
+      tension: 200,
+      friction: 16,
+    }).start();
+  }, [focused, error]);
+
+  const borderColor = focusAnim.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [colors.error, colors.border, colors.primary],
+  });
+
+  const backgroundColor = focusAnim.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: [colors.errorLight, colors.surface, colors.primaryLight],
+  });
+
   return (
     <View style={[styles.container, containerStyle]}>
       {label && <Text style={styles.label}>{label}</Text>}
-      <View
-        style={[
-          styles.inputRow,
-          focused && styles.inputFocused,
-          !!error && styles.inputError,
-        ]}
-      >
+      <Animated.View style={[styles.inputRow, { borderColor, backgroundColor }]}>
         <TextInput
           style={styles.input}
           placeholderTextColor={colors.textDisabled}
@@ -48,7 +64,7 @@ export function Input({
           {...rest}
         />
         {rightElement && <View style={styles.right}>{rightElement}</View>}
-      </View>
+      </Animated.View>
       {error ? (
         <Text style={styles.errorText}>{error}</Text>
       ) : hint ? (
@@ -68,20 +84,10 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: colors.border,
     borderRadius: radius.md,
-    minHeight: 52,
+    minHeight: 54,
     paddingHorizontal: spacing[4],
-  },
-  inputFocused: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryLight,
-  },
-  inputError: {
-    borderColor: colors.error,
-    backgroundColor: colors.errorLight,
   },
   input: {
     flex: 1,

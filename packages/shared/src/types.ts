@@ -29,6 +29,13 @@ export interface Profile {
   name: string;
   photo_url: string | null;
   university: string | null;
+  occupation: string | null;
+  interests: string[];
+  mbti: string | null;
+  fun_question: string | null;
+  fun_question_answer: string | null;
+  is_private: boolean;
+  terms_accepted_at: string | null;
   status: 'active' | 'suspended' | 'banned';
   created_at: string;
 }

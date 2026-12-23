@@ -131,8 +131,9 @@ describe('matchPlayers — 100 players, star network', () => {
 describe('matchPlayers — 300 players', () => {
   const players = Array.from({ length: 300 }, (_, i) => {
     const id = `p${i}`;
-    // Each player mutual with next 10 (circular)
-    const mutuals = Array.from({ length: 10 }, (_, j) => `p${(i + j + 1) % 300}`);
+    // Each player has 10 symmetric mutuals: ±1 through ±5 (circular)
+    const mutuals = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]
+      .map((offset) => `p${(i + offset + 300) % 300}`);
     return makePlayer(id, mutuals);
   });
 

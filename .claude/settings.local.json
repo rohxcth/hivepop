@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(supabase --version)",
+      "Bash(npm --version)",
+      "Bash(pnpm --version)",
+      "Bash(eas --version)",
+      "Bash(ls \"/c/Users/Rohith S/Desktop/hivepop/apps/mobile/app/\\(auth\\)\")",
+      "Bash(ls -la \"C:\\\\Users\\\\Rohith S\\\\Desktop\\\\hivepop\\\\apps\\\\mobile\\\\app\\\\\\(tabs\\)\")",
+      "Bash(ls -la \"C:\\\\Users\\\\Rohith S\\\\Desktop\\\\hivepop\\\\apps\\\\mobile\\\\app\\\\\\(auth\\)\")",
+      "Bash(ls -la \"C:\\\\Users\\\\Rohith S\\\\Desktop\\\\hivepop\\\\apps\\\\mobile\\\\app\\\\\\(hive\\)\")",
+      "mcp__supabase__get_project_url",
+      "mcp__supabase__get_publishable_keys",
+      "mcp__supabase__list_migrations",
+      "mcp__supabase__list_tables",
+      "mcp__supabase__apply_migration",
+      "Bash(pnpm install:*)",
+      "Bash(pnpm approve-builds:*)",
+      "mcp__supabase__execute_sql",
+      "mcp__supabase__query_logs",
+      "WebFetch(domain:expo.dev)",
+      "Bash(npm install:*)",
+      "Bash(eas build:list --platform ios --limit 1)",
+      "Bash(eas build:*)",
+      "Bash(npx eas-cli:*)",
+      "Bash(npx expo:*)",
+      "Bash(ls:*)",
+      "Bash(node -e \"const icons = require\\(''./node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json''\\); const names = [''home-outline'',''home'',''flash-outline'',''flash'',''people-outline'',''people'',''person-outline'',''person'',''gift-outline'',''checkmark-circle'',''ticket-outline'',''arrow-forward'',''information-circle-outline'',''pencil'',''school-outline'',''briefcase-outline'',''sparkles-outline'',''lock-closed-outline'',''person-outline'',''ban-outline'',''notifications-outline'',''document-text-outline'',''shield-outline'',''help-circle-outline'',''log-out-outline'',''trash-outline'',''chevron-forward'']; names.forEach\\(n => console.log\\(n, n in icons ? ''OK'' : ''MISSING''\\)\\);\")",
+      "Bash(cat:*)",
+      "Bash(node -e \"const pkg = require\\(''./node_modules/expo-image-picker/package.json''\\); console.log\\(pkg.version\\);\")",
+      "Bash(node:*)",
+      "Bash(find 'C:/Users/Rohith S/Desktop/hivepop/apps/mobile/node_modules/expo-image-picker' -name *.d.ts)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
+}

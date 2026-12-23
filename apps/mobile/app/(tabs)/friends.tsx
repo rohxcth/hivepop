@@ -87,7 +87,7 @@ export default function FriendsScreen() {
     const { data } = await supabase
       .from('profiles')
       .select('id, name, username, photo_url, occupation')
-      .or(`username.ilike.${query}%,name.ilike.${query}%`)
+      .or(`username.ilike.%${query}%,name.ilike.%${query}%`)
       .neq('id', userId)
       .limit(20);
     setResults(data ?? []);
