@@ -1,11 +1,43 @@
 import React, { useState } from 'react';
 import { View, Text, Image, StyleSheet, SafeAreaView, TouchableOpacity, Platform, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import * as Linking from 'expo-linking';
 import { supabase } from '@/lib/supabase';
-import { colors, typography, spacing } from '@hivepop/shared';
+import { colors, typography, spacing, radius } from '@hivepop/shared';
 import { Button } from '@/components/ui/Button';
 
+WebBrowser.maybeCompleteAuthSession();
+
 const logo = require('@/assets/logo.png');
+
+// Google "G" logo colours
+const G_COLORS = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
+
+function GoogleIcon() {
+  return (
+    <View style={gStyles.circle}>
+      <Text style={gStyles.letter}>G</Text>
+    </View>
+  );
+}
+
+const gStyles = StyleSheet.create({
+  circle: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  letter: {
+    fontSize: 14,
+    fontFamily: 'System',
+    fontWeight: '700',
+    color: '#4285F4',
+  },
+});
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -14,15 +46,30 @@ export default function WelcomeScreen() {
 
   async function signInWithGoogle() {
     setGoogleLoading(true);
-    const redirectTo = Platform.OS === 'web'
-      ? window.location.origin
-      : 'hivepop://auth/callback';
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo },
-    });
-    if (error) Alert.alert('Error', error.message);
-    setGoogleLoading(false);
+    try {
+      if (Platform.OS === 'web') {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin },
+        });
+        if (error) Alert.alert('Error', error.message);
+      } else {
+        const redirectTo = Linking.createURL('/');
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo, skipBrowserRedirect: true },
+        });
+        if (error) { Alert.alert('Error', error.message); return; }
+        if (data?.url) {
+          const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+          if (result.type === 'success') {
+            await supabase.auth.exchangeCodeForSession(result.url);
+          }
+        }
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
   }
 
   return (
@@ -63,14 +110,17 @@ export default function WelcomeScreen() {
             </Text>
           </TouchableOpacity>
 
-          <Button
-            label={googleLoading ? 'Opening Google…' : 'Continue with Google'}
+          <TouchableOpacity
             onPress={signInWithGoogle}
-            fullWidth
-            size="lg"
             disabled={!accepted || googleLoading}
-            variant="secondary"
-          />
+            activeOpacity={0.8}
+            style={[styles.socialBtn, (!accepted || googleLoading) && styles.socialBtnDisabled]}
+          >
+            <GoogleIcon />
+            <Text style={styles.socialBtnText}>
+              {googleLoading ? 'Opening Google…' : 'Continue with Google'}
+            </Text>
+          </TouchableOpacity>
 
           <Button
             label="Continue with university email"
@@ -133,6 +183,23 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   actions: { gap: spacing[3] },
+  socialBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing[3],
+    height: 52,
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+  },
+  socialBtnDisabled: { opacity: 0.45 },
+  socialBtnText: {
+    fontFamily: typography.fontFamily.bold,
+    fontSize: typography.size.lg,
+    color: colors.textPrimary,
+  },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   divider: { flex: 1, height: 1, backgroundColor: colors.border },
   dividerText: {
