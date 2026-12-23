@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Image, StyleSheet, SafeAreaView, TouchableOpacity, Platform, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { supabase } from '@/lib/supabase';
 import { colors, typography, spacing, radius } from '@hivepop/shared';
 import { Button } from '@/components/ui/Button';
-
-WebBrowser.maybeCompleteAuthSession();
 
 const logo = require('@/assets/logo.png');
 
@@ -54,6 +51,9 @@ export default function WelcomeScreen() {
         });
         if (error) Alert.alert('Error', error.message);
       } else {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const WebBrowser = require('expo-web-browser');
+        WebBrowser.maybeCompleteAuthSession();
         const redirectTo = Linking.createURL('/');
         const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
