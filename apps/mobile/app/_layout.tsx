@@ -45,8 +45,11 @@ export default function RootLayout() {
 
     if (!session && !inAuth) {
       router.replace('/(auth)/welcome');
-    } else if (session && inAuth && profileComplete) {
+    } else if (session && profileComplete && inAuth) {
       router.replace('/(tabs)/home');
+    } else if (session && !profileComplete && segments[1] === 'welcome') {
+      // Google OAuth on web returns to welcome with a session but no completed onboarding
+      router.replace('/(auth)/profile-setup');
     }
   }, [session, appReady, segments, profileComplete]);
 
@@ -68,6 +71,9 @@ export default function RootLayout() {
         <Stack.Screen name="safety-help" options={{ presentation: 'modal' }} />
         <Stack.Screen name="blocked-users" />
         <Stack.Screen name="notifications-settings" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="account" />
+        <Stack.Screen name="privacy-settings" />
         <Stack.Screen name="terms" options={{ presentation: 'modal' }} />
         <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
         <Stack.Screen name="user/[id]" />

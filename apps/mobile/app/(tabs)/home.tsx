@@ -36,18 +36,21 @@ export default function HomeScreen() {
   async function load() {
     const user = (await supabase.auth.getUser()).data.user!;
 
-    const [hiveRes, ticketRes, profileRes, mutualRes, goingRes, spotsRes] = await Promise.all([
-      supabase.from('hives').select('*')
-        .in('status', ['announced', 'on_sale'])
-        .order('starts_at', { ascending: true })
-        .limit(1).maybeSingle(),
+    const hiveRes = await supabase.from('hives').select('*')
+      .in('status', ['announced', 'on_sale'])
+      .order('starts_at', { ascending: true })
+      .limit(1).maybeSingle();
+
+    const [ticketRes, profileRes, mutualRes, goingRes, spotsRes] = await Promise.all([
       supabase.from('tickets').select('id')
         .eq('user_id', user.id).eq('status', 'paid').maybeSingle(),
       supabase.from('profiles').select('name').eq('id', user.id).single(),
       supabase.from('mutuals').select('user_a', { count: 'exact', head: true })
         .or(`user_a.eq.${user.id},user_b.eq.${user.id}`),
       supabase.rpc('count_mutuals_going', { p_user_id: user.id }),
-      supabase.from('hive_spot_counts').select('paid_count').maybeSingle(),
+      hiveRes.data
+        ? supabase.from('hive_spot_counts').select('paid_count').eq('hive_id', hiveRes.data.id).maybeSingle()
+        : Promise.resolve({ data: null }),
     ]);
 
     setHive(hiveRes.data);

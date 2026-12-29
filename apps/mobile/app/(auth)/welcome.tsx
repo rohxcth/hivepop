@@ -88,6 +88,16 @@ export default function WelcomeScreen() {
           const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
           if (result.type === 'success') {
             await supabase.auth.exchangeCodeForSession(result.url);
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+              const { data: profile } = await supabase
+                .from('profiles').select('terms_accepted_at').eq('id', user.id).single();
+              if (profile?.terms_accepted_at) {
+                router.replace('/(tabs)/home');
+              } else {
+                router.replace('/(auth)/profile-setup');
+              }
+            }
           }
         }
       }

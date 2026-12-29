@@ -32,14 +32,17 @@ export default function HiveScreen() {
   async function load() {
     const user = (await supabase.auth.getUser()).data.user!;
 
-    const [hiveRes, ticketRes, spotsRes, goingRes] = await Promise.all([
-      supabase.from('hives').select('*')
-        .not('status', 'in', '(draft,cancelled,finished)')
-        .order('starts_at', { ascending: true })
-        .limit(1).maybeSingle(),
+    const hiveRes = await supabase.from('hives').select('*')
+      .not('status', 'in', '(draft,cancelled,finished)')
+      .order('starts_at', { ascending: true })
+      .limit(1).maybeSingle();
+
+    const [ticketRes, spotsRes, goingRes] = await Promise.all([
       supabase.from('tickets').select('*')
         .eq('user_id', user.id).in('status', ['paid']).maybeSingle(),
-      supabase.from('hive_spot_counts').select('paid_count').maybeSingle(),
+      hiveRes.data
+        ? supabase.from('hive_spot_counts').select('paid_count').eq('hive_id', hiveRes.data.id).maybeSingle()
+        : Promise.resolve({ data: null }),
       supabase.rpc('count_mutuals_going', { p_user_id: user.id }),
     ]);
 

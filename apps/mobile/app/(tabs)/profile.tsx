@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, SafeAreaView,
-  TouchableOpacity, Alert, Switch,
+  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,8 +10,6 @@ import { supabase } from '@/lib/supabase';
 import { colors, typography, spacing, radius, shadows } from '@hivepop/shared';
 import type { Profile } from '@hivepop/shared';
 import { Avatar } from '@/components/ui/Avatar';
-
-type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const MBTI_COLORS: Record<string, { bg: string; text: string }> = {
   INTJ: { bg: '#EEF2FF', text: '#4F46E5' },
@@ -37,7 +35,6 @@ export default function ProfileScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [mutualCount, setMutualCount] = useState(0);
   const [hivesPlayed, setHivesPlayed] = useState(0);
-  const [isPrivate, setIsPrivate] = useState(false);
 
   useEffect(() => { load(); }, []);
 
@@ -53,60 +50,16 @@ export default function ProfileScreen() {
     ]);
 
     setProfile(profileRes.data);
-    setIsPrivate(profileRes.data?.is_private ?? false);
     setMutualCount(mutualRes.count ?? 0);
     setHivesPlayed(hivesRes.count ?? 0);
   }
 
-  async function togglePrivacy(value: boolean) {
-    setIsPrivate(value);
-    const user = (await supabase.auth.getUser()).data.user!;
-    await supabase.from('profiles').update({ is_private: value }).eq('id', user.id);
-  }
-
-  async function signOut() {
-    Alert.alert('Sign out', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign out', style: 'destructive',
-        onPress: async () => { await supabase.auth.signOut(); },
-      },
-    ]);
-  }
-
-  async function deleteAccount() {
-    Alert.alert(
-      'Delete account',
-      'This permanently deletes your account and all your data. This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete', style: 'destructive',
-          onPress: async () => {
-            await supabase.rpc('delete_my_account');
-            await supabase.auth.signOut();
-          },
-        },
-      ]
-    );
-  }
 
   if (!profile) return null;
 
   const mbtiColor = profile.mbti ? (MBTI_COLORS[profile.mbti] ?? { bg: colors.primaryLight, text: colors.primary }) : null;
   const hasAbout = profile.occupation || (profile.interests?.length > 0) || profile.mbti || profile.fun_question;
 
-  const SETTINGS: { icon: IoniconName; label: string; onPress: () => void; danger?: boolean; toggle?: boolean }[] = [
-    { icon: 'person-outline', label: 'Edit profile', onPress: () => router.push('/(auth)/profile-setup') },
-    { icon: 'gift-outline', label: 'Invite friends & shuffle credits', onPress: () => router.push('/invite') },
-    { icon: 'ban-outline', label: 'Blocked users', onPress: () => router.push('/blocked-users') },
-    { icon: 'notifications-outline', label: 'Notifications', onPress: () => router.push('/notifications-settings') },
-    { icon: 'document-text-outline', label: 'Terms of Service', onPress: () => router.push('/terms') },
-    { icon: 'shield-outline', label: 'Privacy Policy', onPress: () => router.push('/privacy') },
-    { icon: 'help-circle-outline', label: 'Support', onPress: () => {} },
-    { icon: 'log-out-outline', label: 'Sign out', onPress: signOut },
-    { icon: 'trash-outline', label: 'Delete account', onPress: deleteAccount, danger: true },
-  ];
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -123,7 +76,7 @@ export default function ProfileScreen() {
             <View style={styles.heroDecoCircle} />
             <TouchableOpacity
               style={styles.editBtn}
-              onPress={() => router.push('/(auth)/profile-setup')}
+              onPress={() => router.push({ pathname: '/(auth)/profile-setup', params: { mode: 'edit' } })}
               activeOpacity={0.75}
             >
               <Ionicons name="pencil" size={16} color="rgba(255,255,255,0.9)" />
@@ -208,50 +161,18 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        {/* Privacy toggle */}
-        <View style={styles.settingsCard}>
-          <View style={styles.privacyRow}>
-            <View style={styles.settingIcon}>
-              <Ionicons name="lock-closed-outline" size={18} color={colors.primary} />
-            </View>
-            <View style={styles.settingContent}>
-              <Text style={styles.settingLabel}>Private account</Text>
-              <Text style={styles.settingSubLabel}>Only approved followers see you</Text>
-            </View>
-            <Switch
-              value={isPrivate}
-              onValueChange={togglePrivacy}
-              trackColor={{ true: colors.primary, false: colors.border }}
-              thumbColor={colors.white}
-            />
+        {/* Settings */}
+        <TouchableOpacity
+          style={styles.settingsRow}
+          onPress={() => router.push('/settings')}
+          activeOpacity={0.6}
+        >
+          <View style={styles.settingIcon}>
+            <Ionicons name="settings-outline" size={18} color={colors.primary} />
           </View>
-        </View>
-
-        {/* Settings list */}
-        <View style={styles.settingsCard}>
-          {SETTINGS.map((item, i) => (
-            <TouchableOpacity
-              key={item.label}
-              onPress={item.onPress}
-              style={[styles.settingRow, i < SETTINGS.length - 1 && styles.settingBorder]}
-              activeOpacity={0.6}
-            >
-              <View style={[styles.settingIcon, item.danger && styles.settingIconDanger]}>
-                <Ionicons
-                  name={item.icon}
-                  size={18}
-                  color={item.danger ? colors.error : colors.primary}
-                />
-              </View>
-              <Text style={[styles.settingLabel, item.danger && styles.settingLabelDanger]}>
-                {item.label}
-              </Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.textDisabled} />
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <Text style={styles.footer}>Hivepop · support@hivepop.com.au</Text>
+          <Text style={styles.settingLabel}>Settings</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.textDisabled} />
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -433,30 +354,20 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
 
-  // Settings card
-  settingsCard: {
+  // Settings row
+  settingsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    paddingHorizontal: spacing[5],
+    paddingVertical: spacing[4],
     backgroundColor: colors.white,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: colors.border,
     marginBottom: spacing[3],
-  },
-  privacyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingVertical: spacing[4],
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingVertical: spacing[4],
     minHeight: 56,
   },
-  settingBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
   settingIcon: {
     width: 34,
     height: 34,
@@ -465,28 +376,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  settingIconDanger: { backgroundColor: colors.errorLight },
-  settingContent: { flex: 1 },
   settingLabel: {
     flex: 1,
     fontFamily: typography.fontFamily.regular,
     fontSize: typography.size.base,
     color: colors.textPrimary,
-  },
-  settingSubLabel: {
-    fontFamily: typography.fontFamily.regular,
-    fontSize: typography.size.xs,
-    color: colors.textSecondary,
-    marginTop: 1,
-  },
-  settingLabelDanger: { color: colors.error },
-
-  footer: {
-    fontFamily: typography.fontFamily.regular,
-    fontSize: typography.size.xs,
-    color: colors.textDisabled,
-    textAlign: 'center',
-    paddingVertical: spacing[4],
-    paddingHorizontal: spacing[5],
   },
 });

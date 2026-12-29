@@ -46,10 +46,10 @@ export const typography = {
   // Font families — set to undefined to use the platform system font (SF Pro / Roboto).
   // Replace with 'Hellix-Regular' etc. once the commercial font is loaded via expo-font.
   fontFamily: {
-    regular: undefined,
-    medium: undefined,
-    semiBold: undefined,
-    bold: undefined,
+    regular: 'Poppins_400Regular',
+    medium: 'Poppins_500Medium',
+    semiBold: 'Poppins_600SemiBold',
+    bold: 'Poppins_700Bold',
   },
   // Font sizes (sp)
   size: {

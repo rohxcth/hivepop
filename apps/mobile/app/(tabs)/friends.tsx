@@ -114,10 +114,14 @@ export default function FriendsScreen() {
         .eq('follower_id', userId).eq('followed_id', targetId);
       setFollowStates((prev) => ({ ...prev, [targetId]: 'none' }));
     } else {
+      const { data: target } = await supabase
+        .from('profiles').select('is_private').eq('id', targetId).single();
+      const isPrivate = target?.is_private ?? false;
+      const newStatus: FollowState = isPrivate ? 'pending' : 'approved';
       await supabase.from('follows').upsert({
-        follower_id: userId, followed_id: targetId, status: 'pending',
+        follower_id: userId, followed_id: targetId, status: newStatus,
       });
-      setFollowStates((prev) => ({ ...prev, [targetId]: 'pending' }));
+      setFollowStates((prev) => ({ ...prev, [targetId]: newStatus }));
     }
   }
 

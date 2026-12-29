@@ -42,10 +42,13 @@ export default function SuggestionsScreen() {
 
   async function follow(targetId: string) {
     const user = (await supabase.auth.getUser()).data.user!;
+    const { data: target } = await supabase
+      .from('profiles').select('is_private').eq('id', targetId).single();
+    const isPrivate = target?.is_private ?? false;
     await supabase.from('follows').insert({
       follower_id: user.id,
       followed_id: targetId,
-      status: 'pending',
+      status: isPrivate ? 'pending' : 'approved',
     });
     setSuggestions((prev) =>
       prev.map((s) => (s.id === targetId ? { ...s, following: true } : s))

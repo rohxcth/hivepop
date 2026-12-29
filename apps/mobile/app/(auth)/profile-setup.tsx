@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, SafeAreaView, TouchableOpacity,
   ScrollView, KeyboardAvoidingView, Platform, Image, Animated, Pressable,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '@/lib/supabase';
 import { isValidUsername, colors, typography, spacing, radius } from '@hivepop/shared';
@@ -13,6 +13,8 @@ import { OnboardingProgress } from '@/components/ui/OnboardingProgress';
 
 export default function ProfileSetupScreen() {
   const router = useRouter();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const isEdit = mode === 'edit';
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -32,6 +34,19 @@ export default function ProfileSetupScreen() {
       Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }),
       Animated.spring(slideAnim, { toValue: 0, tension: 100, friction: 14, useNativeDriver: true }),
     ]).start();
+
+    if (isEdit) {
+      supabase.auth.getUser().then(({ data }) => {
+        if (!data.user) return;
+        supabase.from('profiles').select('name, username, photo_url').eq('id', data.user.id).single()
+          .then(({ data: p }) => {
+            if (!p) return;
+            if (p.name) setName(p.name);
+            if (p.username) setUsername(p.username);
+            if (p.photo_url) setPhotoUri(p.photo_url);
+          });
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -64,7 +79,7 @@ export default function ProfileSetupScreen() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!photoUri) e.photo = 'Add a photo so your team knows who you are.';
+    if (!photoUri && !isEdit) e.photo = 'Add a photo so your team knows who you are.';
     if (!name.trim()) e.name = 'Name is required.';
     if (!isValidUsername(username)) e.username = 'Username must be 3–20 chars, lowercase letters, numbers or underscores.';
     return e;
@@ -102,7 +117,11 @@ export default function ProfileSetupScreen() {
       return;
     }
 
-    router.push('/(auth)/occupation');
+    if (isEdit) {
+      router.back();
+    } else {
+      router.push('/(auth)/occupation');
+    }
   }
 
   return (
@@ -165,10 +184,10 @@ export default function ProfileSetupScreen() {
               />
 
               <Button
-                label="Continue"
+                label={isEdit ? 'Save' : 'Continue'}
                 onPress={save}
                 loading={loading}
-                disabled={!name || !username || !photoUri}
+                disabled={!name || !username || (!photoUri && !isEdit)}
                 fullWidth
                 size="lg"
                 style={styles.cta}
