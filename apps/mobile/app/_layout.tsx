@@ -14,10 +14,13 @@ import { useSession } from '@/hooks/useSession';
 
 SplashScreen.preventAutoHideAsync();
 
-// Stripe has no web support — use a passthrough wrapper on web
+// Stripe has no web support, and requires a valid publishable key on native
+const stripeKey = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
+const hasValidStripeKey = stripeKey.startsWith('pk_test_') && stripeKey !== 'pk_test_placeholder' || stripeKey.startsWith('pk_live_');
+const Passthrough = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 const StripeProvider: React.ComponentType<any> =
-  Platform.OS === 'web'
-    ? ({ children }: { children: React.ReactNode }) => <>{children}</>
+  Platform.OS === 'web' || !hasValidStripeKey
+    ? Passthrough
     : require('@stripe/stripe-react-native').StripeProvider;
 
 export default function RootLayout() {
